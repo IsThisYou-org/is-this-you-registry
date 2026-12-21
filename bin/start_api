@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+i=0
+while [ ! -S /dev/log ]; do
+  i=$((i + 1))
+  if [ "$i" -gt 50 ]; then
+    exec sleep 1002
+  fi
+  sleep 0.1
+done
+python3 -c 'from registry.config import load_settings; load_settings()' || exec sleep 1002
+cd /app
+exec su-exec ity:ity /usr/bin/gunicorn \
+  -c /app/gunicorn.conf.py \
+  --control-socket=/run/gunicorn.ctl \
+  --workers 2 \
+  registry.wsgi:app

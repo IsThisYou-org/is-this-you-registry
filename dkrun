@@ -1,0 +1,9 @@
+#! /bin/sh
+
+docker run -it --read-only \
+	--shm-size=64m \
+	--cap-add NET_BIND_SERVICE \
+	-e SYSLOG_STDOUT=Y \
+	-v /opt/data/is-this-you-registry:/opt/data/ \
+	-p 80:80 \
+	is-this-you-registry $*

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+i=0
+while [ ! -S /dev/log ]; do
+  i=$((i + 1))
+  if [ "$i" -gt 50 ]; then
+    exec sleep 1001
+  fi
+  sleep 0.1
+done
+mkdir -p /run/nginx /tmp/nginx-body /tmp/nginx-proxy /tmp/nginx-log /tmp/nginx-lib/tmp /tmp/nginx-lib/logs
+if ! python3 -m registry.render_nginx; then
+  logger -t registry-nginx "nginx configuration failed" || true
+  exec sleep 1001
+fi
+if ! nginx -t -c /run/nginx/nginx.conf; then
+  logger -t registry-nginx "nginx -t failed" || true
+  exec sleep 1001
+fi
+exec nginx -c /run/nginx/nginx.conf
