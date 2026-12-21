@@ -1,0 +1,378 @@
+openapi: 3.1.0
+info:
+  title: Is this you? Free Registry
+  version: 1.0.0
+  summary: Account-free DNSSEC domain registry
+  description: |
+    Self-service registry for free DNSSEC subdomains. Ownership is proved
+    by holding the DNSSEC private key whose DNSKEY matches the parent DS.
+    Domain names in requests and responses have no trailing dot.
+servers:
+  - url: http://localhost
+    description: Plain HTTP inside the container, behind a TLS shedder
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness and readiness
+      responses:
+        "200":
+          description: The registry process and database are ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+        "503":
+          description: The registry is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /v1/config:
+    get:
+      operationId: getConfig
+      summary: Public registry metadata
+      responses:
+        "200":
+          description: Parent zones, vetted providers, and lease settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicConfig"
+  /v1/check:
+    get:
+      operationId: checkDomain
+      summary: Check whether a domain name is available
+      parameters:
+        - name: domain
+          in: query
+          required: true
+          schema:
+            type: string
+          example: alice.isthisyou.me
+      responses:
+        "200":
+          description: Availability result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+  /v1/challenge:
+    post:
+      operationId: createChallenge
+      summary: Issue a Proof-of-Work challenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainRequest"
+      responses:
+        "200":
+          description: Challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /v1/register:
+    post:
+      operationId: registerDomain
+      summary: Register a domain with a Proof-of-Work solution and signed zone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Domain registered and parent zone committed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelegationResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/renew:
+    post:
+      operationId: renewDomain
+      summary: Extend a lease after a live DNSSEC check
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainRequest"
+      responses:
+        "200":
+          description: Renewal result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RenewResponse"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /v1/recover/challenge:
+    post:
+      operationId: createRecoveryChallenge
+      summary: Issue a single-use recovery request id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DomainRequest"
+      responses:
+        "200":
+          description: Recovery challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryChallengeResponse"
+        "404":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /v1/recover:
+    post:
+      operationId: recoverDomain
+      summary: Replace both DS records using the stand-by recovery KSK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecoverRequest"
+      responses:
+        "200":
+          description: DS records replaced and parent zone committed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelegationResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+components:
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+    DomainRequest:
+      type: object
+      required: [domain]
+      properties:
+        domain:
+          type: string
+          example: alice.isthisyou.me
+    CheckResponse:
+      type: object
+      required: [domain, available, reason]
+      properties:
+        domain:
+          type: string
+        available:
+          type: boolean
+        reason:
+          type: ["string", "null"]
+          enum: [registered, quarantined, reserved, invalid_name, null]
+    ChallengeResponse:
+      type: object
+      required: [request_id, domain, algorithm, difficulty, expires_at, token]
+      properties:
+        request_id:
+          type: string
+        domain:
+          type: string
+        algorithm:
+          type: string
+          enum: [sha256-leading-zero-bits]
+        difficulty:
+          type: integer
+        expires_at:
+          type: string
+        token:
+          type: string
+    RecoveryChallengeResponse:
+      type: object
+      required: [request_id, domain, expires_at, token]
+      properties:
+        request_id:
+          type: string
+        domain:
+          type: string
+        expires_at:
+          type: string
+        token:
+          type: string
+    SignedZone:
+      type: object
+      required: [kind, apex, rrsets]
+      properties:
+        kind:
+          type: string
+          enum: [dnsauth#signedZone]
+        apex:
+          type: string
+        rrsets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResourceRecordSet"
+    ResourceRecordSet:
+      type: object
+      required: [name, type, ttl, rrdatas]
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        ttl:
+          type: integer
+        rrdatas:
+          type: array
+          items:
+            type: string
+    RegisterRequest:
+      type: object
+      required: [domain, pow, zone]
+      properties:
+        domain:
+          type: string
+        pow:
+          type: object
+          required: [request_id, counter, token]
+          properties:
+            request_id:
+              type: string
+            counter:
+              type: string
+            token:
+              type: string
+        zone:
+          $ref: "#/components/schemas/SignedZone"
+    RecoverRequest:
+      type: object
+      required: [domain, request_id, token, recovery_dnskey, proof_signature, signed_zone]
+      properties:
+        domain:
+          type: string
+        request_id:
+          type: string
+        token:
+          type: string
+        recovery_dnskey:
+          type: string
+        proof_signature:
+          type: string
+        signed_zone:
+          $ref: "#/components/schemas/SignedZone"
+    DelegationResponse:
+      type: object
+      required: [domain, parent, expires_at, ns, ds, parent_ns]
+      properties:
+        domain:
+          type: string
+        parent:
+          type: string
+        expires_at:
+          type: string
+        ns:
+          type: array
+          items:
+            type: string
+        ds:
+          type: array
+          items:
+            type: string
+        parent_ns:
+          type: array
+          items:
+            type: string
+    RenewResponse:
+      type: object
+      required: [domain, renewed, soa_serial, expires_at]
+      properties:
+        domain:
+          type: string
+        renewed:
+          type: boolean
+        soa_serial:
+          type: integer
+        expires_at:
+          type: string
+    PublicConfig:
+      type: object
+      required: [parent_zones, vetted_providers, lease_days]
+      properties:
+        parent_zones:
+          type: array
+          items:
+            type: object
+        vetted_providers:
+          type: array
+          items:
+            type: object
+        lease_days:
+          type: integer
+        renew_cooldown_days:
+          type: integer
+        pow_difficulty:
+          type: integer
+        pow_ttl_seconds:
+          type: integer
+        recover_challenge_ttl_seconds:
+          type: integer
+        quarantine_days:
+          type: integer

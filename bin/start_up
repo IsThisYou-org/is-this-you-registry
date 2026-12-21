@@ -1,0 +1,37 @@
+#!/bin/sh
+# Prepare writable directories, then become busybox init (PID 1).
+# The root filesystem is read-only. Persistent data is /opt/data.
+# /run and /tmp are symlinks to /dev/shm.
+set -eu
+
+log_fail() {
+  msg=$1
+  if [ -S /dev/log ]; then
+    logger -t registry-setup "$msg" || true
+  fi
+  echo "$msg" >&2
+}
+
+mkdir -p \
+  /opt/data/log \
+  /opt/data/etc \
+  /run/nginx \
+  /tmp/nginx-body \
+  /tmp/nginx-proxy \
+  /tmp/nginx-log \
+  /tmp/nginx-lib/tmp \
+  /tmp/nginx-lib/logs
+chmod 1777 /tmp/nginx-body /tmp/nginx-proxy
+
+if [ ! -f /opt/data/etc/config.yaml ]; then
+  log_fail "missing required configuration file /opt/data/etc/config.yaml"
+  exec sleep 1000
+fi
+
+if ! err=$(python3 -c 'from registry.config import load_settings; load_settings()' 2>&1); then
+  log_fail "$err"
+  exec sleep 1000
+fi
+
+chown -R ity:ity /opt/data
+exec /sbin/init

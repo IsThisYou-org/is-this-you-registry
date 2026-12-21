@@ -1,0 +1,47 @@
+# Example operator configuration. Copy to /opt/data/etc/config.yaml.
+# parent_zones and vetted_providers are required.
+
+parent_zones:
+  - name: isthisyou.me
+    parent_ns:
+      - ns1.isthisyou.me
+      - ns2.isthisyou.me
+    server: 127.0.0.1
+    port: 53
+    tsig_key_file: /opt/data/etc/tsig.key
+  - name: isthisyou
+    parent_ns:
+      - ns1.isthisyou
+      - ns2.isthisyou
+    knot_socket: /run/knot/knot.sock
+
+vetted_providers:
+  - id: host-a
+    name: Host A
+    ns:
+      - ns1.host-a.example
+      - ns2.host-a.example
+    upload_url: https://upload.host-a.example/api/v1/zones
+  - id: host-b
+    name: Host B
+    ns:
+      - ns1.host-b.example
+      - ns2.host-b.example
+    upload_url: https://upload.host-b.example/api/v1/zones
+
+pow_difficulty: 20
+pow_ttl_seconds: 120
+recover_challenge_ttl_seconds: 300
+lease_days: 365
+renew_cooldown_days: 7
+quarantine_days: 0
+reserved_names:
+  - www
+  - mail
+  - ns1
+  - ns2
+  - api
+  - admin
+resolver_base_url: https://api.isthisyou.org/
+trusted_proxies: []
+log_level: info

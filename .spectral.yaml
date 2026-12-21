@@ -1,0 +1,6 @@
+# OpenAPI rules for openapi.yaml. Error severity fails CI.
+extends:
+  - spectral:oas
+
+rules:
+  info-contact: off

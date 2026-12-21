@@ -1,0 +1,8 @@
+# busybox init. One respawn line per service.
+# A start-up failure sleeps instead of spinning:
+# 1000 setup, 1001 nginx, 1002 API, 1003 sweeper.
+::respawn:/usr/local/bin/start_syslog
+::respawn:/usr/local/bin/start_nginx
+::respawn:/usr/local/bin/start_api
+::respawn:/usr/local/bin/start_sweeper
+::shutdown:/usr/local/bin/start_shutdown

@@ -1,0 +1,45 @@
+{
+  "info": "isthisyou-recovery-ksk-v1",
+  "kdf": "argon2id",
+  "m_kib": 65536,
+  "t": 3,
+  "p": 1,
+  "vectors": [
+    {
+      "passphrase": "correct horse battery staple",
+      "salt_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "domain": "alice.isthisyou.me",
+      "seed_hex": "25cc41fdf230e8402f8b0aecefe4e7f0c457848db760f7e5fa2dbaf8f5ca4e42",
+      "private_scalar_hex": "4c15ad229b2fa65f9465c58efaabdd3a21792ddc14dfcdebd4f2950877752d00",
+      "dnskey": "257 3 13 HEsP8Et6pgF/FGhtYrs5/RZ+WKQIZ3wFkjE2XBv2ECRaAdj0MFj0XEEr3cqp5nrnM6mfzvTQC3ZNnh4lqw02MQ==",
+      "ds": [
+        "19047 13 2 F08D178010BA61F60971EBE01E32C7222FA5EA1B6CD8957A8B0ADDF2DE641450",
+        "19047 13 4 C214B628B717A072FD8FC9AACAA13EB9C82A806BF22510B71D2B058A6A0C9AAE3B57B28E1471D7CBFF11F942C952325B"
+      ]
+    },
+    {
+      "passphrase": "caf\u00e9 recovery phrase",
+      "salt_b64": "paWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaU=",
+      "domain": "bob.isthisyou.me",
+      "seed_hex": "2da5c885e6f651578ec7573e04bcbb7e1461a36b0b3a4233c8258699aaa5d205",
+      "private_scalar_hex": "273ba8b7e575c1e8e8710a554e34186ee98abbbb1e6f290e7f152edfafc7108f",
+      "dnskey": "257 3 13 /ylXe6mP7C91U9PzXGuQDlx4I4YGcaX3vxDDXYpalr1OE44PZPAQYkjWrHH/X5FwlRT/Mt6Ldi1A50c0hOgx3w==",
+      "ds": [
+        "62867 13 2 94B29604CE19DFCA65E008F0C00805D20226EB67B12682AC20F65A5A491C533B",
+        "62867 13 4 E15E96EA2B90B9F437D9690BC3BD059C45493CBD771D04349EFCC662B1E20053BDCFCD836FC2938DC7A96547FA12CEA6"
+      ]
+    },
+    {
+      "passphrase": "handshake tld",
+      "salt_b64": "ESIRIhEiESIRIhEiESIRIhEiESIRIhEiESIRIhEiESI=",
+      "domain": "carol.isthisyou",
+      "seed_hex": "ca15b49f858cbf5ebcbc889cb31069f787eb718cfc0e1288ba4241bf824259b3",
+      "private_scalar_hex": "6e3bce7c2792e53364cd257fbbcf70378ccb663f0ee4c600f66f45af9e1c3630",
+      "dnskey": "257 3 13 P3hQHG+eB1YhHgI13YuenjWavt0q9yXvjl4R4v1Ri7NsTKZKs1UBQ8OA9UUaW++A1z4oZy2NTOvnD1eRBixfmA==",
+      "ds": [
+        "49423 13 2 3235C201334441F1AE52005C20E7899327641FF0135C323BC794260514AB6809",
+        "49423 13 4 E44421A7F6205A98F32F84136FDE6D316303D20BDAE05053F9E36801B2344FAF5121C577FB7AA54B573B6E28DA02B60D"
+      ]
+    }
+  ]
+}

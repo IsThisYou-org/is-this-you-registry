@@ -1,0 +1,3 @@
+#!/bin/sh
+killall nginx gunicorn python3 syslogd 2>/dev/null || true
+exit 0

@@ -1,0 +1,8 @@
+# Workstation and CI pins. The container image uses Alpine 3.24 py3-* packages.
+flask==3.1.3
+gunicorn==23.0.0
+dnspython==2.7.0
+cryptography==50.0.2
+pyyaml==6.0.3
+idna==3.10
+argon2-cffi==25.1.0
